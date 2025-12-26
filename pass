@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Create an S3 Bucket
+
+Resources:
+  MyS3Bucket:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      BucketName: 'my-unique-s3-bucket-name-12345'  # Replace with a unique name
+      AccessControl: Private
+      VersioningConfiguration:
+        Status: Enabled  # Enable versioning for the bucket
+      LifecycleConfiguration:
+        Rules:
+          - Status: Enabled
+            ExpirationInDays: 365  # Automatically delete objects after 365 days
+            Prefix: 'logs/'  # Apply to objects in the 'logs/' prefix
+            Transitions:
+              - StorageClass: GLACIER
+                TransitionInDays: 30  # Move objects to Glacier after 30 days
+      Tags:
+        - Key: 'Environment'
+          Value: 'Development'
+        - Key: 'Owner'
+          Value: 'YourName'
+
+Outputs:
+  S3BucketName:
+    Description: 'S3 Bucket Name'
+    Value: !Ref MyS3Bucket
+    Export:
+      Name: !Sub '${AWS::StackName}-S3BucketName'
